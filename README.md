@@ -1,3 +1,44 @@
+# Прогнозирование движения пешеходов перед общественным рельсовым транспортом
+
+Репозиторий исходного кода и LaTeX-рукописи статьи **«Сравнительное исследование эффективности нейросетевых моделей при прогнозировании движения пешеходов перед общественным рельсовым транспортом»** (НИТУ «МИСиС», кафедра инженерной кибернетики).
+
+## Воспроизведение экспериментов и графиков
+
+### Требования и окружение
+- Python 3.10+ с пакетами `torch`, `numpy`, `opencv-python`, `ultralytics`, `matplotlib`, а также `tensorflow` / `tf_keras` (для предобученной ветви `PIEIntent`).
+- Переменные окружения для внешних наборов данных и весов:
+  - `TRAM_DATASET_DIR` — каталог корпуса `ge1.821` (`ge1/ge1.821.001.left.avi`…`030.left.avi`, `cam.ge1.821.csv`, `can.ge1.821.csv`, `gps.ge1.821.csv`); по умолчанию `../dataset`.
+  - `PIE_DIR` — каталог репозитория [PIEPredict](https://github.com/aras62/PIEPredict) и аннотаций PIE (`../PIE/annotations`).
+  - `PIE_ARTIFACTS_DIR` — каталог с кэшем разбора PIE (`pie_parsed_cache.pkl`), чекпоинтами моделей (`trained_models.pt`) и эталоном `tf_pretrained_results.json` (если веса отсутствуют, они обучаются на официальном разбиении PIE `set01/02/04` / `set05/06`).
+
+### Порядок запуска конвейера
+```bash
+# 1. Калибровка плоской гомографии и оценка ошибки репроекции по RTK-GNSS
+python3 scripts/calibrate_homography_ge1.py
+
+# 2. Извлечение треков (YOLOv8n + ByteTrack), синхронизация CAN/RTK-GNSS и вероятностей намерения
+python3 scripts/extract_ge1_dataset.py
+
+# 3. Полный прогон 6 конфигураций, абляций и замеров задержек
+python3 scripts/run_full_experiments.py
+
+# 4. Генерация векторных рисунков figures/*.pdf
+python3 scripts/generate_figures.py
+
+# 5. Сквозная проверка арифметики и согласованности таблиц с JSON-артефактами
+python3 scripts/verify_metrics.py
+```
+
+### Основные скрипты
+- [`scripts/pie_models.py`](scripts/pie_models.py) — парсер PIE, архитектуры (`ClassicalLSTM`, `SocialSTGCNN`, `PIEPredictRail`), линейный фильтр Калмана (CV) и замеры задержек.
+- [`scripts/calibrate_homography_ge1.py`](scripts/calibrate_homography_ge1.py) — калибровка гомографии $H$ по оптическому потоку, ширине колеи $1{,}524$~м и RTK-GNSS.
+- [`scripts/extract_ge1_dataset.py`](scripts/extract_ge1_dataset.py) — детектирование, трекинг, интерполяция сетки $30$~Гц и визуальная оценка намерений `PIEIntent`.
+- [`scripts/run_full_experiments.py`](scripts/run_full_experiments.py) — оценка моделей на PIE (`set03`) и `ge1.821`, расчет матрицы риска, $\overline{\Delta t}_{\text{lead}}$, абляции CAN против RTK-GNSS и контроль без интерполированных кадров.
+- [`scripts/generate_figures.py`](scripts/generate_figures.py) — построение рисунков 1–3 в формате векторного PDF.
+- [`scripts/verify_metrics.py`](scripts/verify_metrics.py) — автоматическая проверка сходимости таблиц в `article.tex` и `results/metrics_new_dataset.json`.
+
+---
+
 # Шаблон научной статьи НИТУ «МИСиС» (LaTeX)
 
 LaTeX-шаблон статьи для сборника НИТУ «МИСиС»: XeLaTeX, две колонки.  
