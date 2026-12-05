@@ -12,6 +12,9 @@
 *.fdb_latexmk
 *.xdv
 
+AGENTS.MD
+.agents/
+
 /build/
 example/build/*
 dist/
@@ -22,3 +25,9 @@ dist/
 *~
 .idea/
 .vscode/
+
+# Large experiment caches / weights
+results/
+scripts/
+
+*.pdf
